@@ -456,7 +456,7 @@ function renderTrack(state){
  var it=R.cur,h='<div class="eng">'+engineSVG(R.g)+'</div>',showAll=state==='reveal';
  if(it.view==='fake'){
   it.show.forEach(function(t,i){var isF=it.fakeIdx.indexOf(i)>=0,f=it.found[i],bd=it.bad[i],tx=(showAll||f)?it.tokens[i]:t,c=(f?' ok':'')+(bd?' sad':'')+(showAll&&isF&&!f?' sad':'');
-   h+='<div class="slot"><button class="car pkc'+c+'" data-fi="'+i+'" style="'+carStyle(i)+'"><span>'+esc(disp(R.g,tx,i))+'</span></button></div>'});
+   h+='<div class="slot"><button class="car pkc'+c+'" data-fi="'+i+'" style="'+carStyle(i)+'"><span>'+esc(tx)+'</span></button></div>'});
   if(it.mark)h+='<div class="slot">'+carHTML({disp:it.mark,mk:1},'fixed',it.tokens.length)+'</div>';
  }else if(it.gaps){
   it.tokens.forEach(function(t,i){var k=it.gaps.indexOf(i),isGap=k>=0;
