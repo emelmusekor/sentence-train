@@ -90,10 +90,12 @@ function soundBtn(){return '<button class="sm icon" id="snd" title="소리">'+(S
 function bindSnd(){var b=$('#snd');if(b)b.onclick=function(){S.sound=!S.sound;save();b.textContent=S.sound?'🔊':'🔇';if(S.sound)sfx.ok(0)}}
 /* ---------- title ---------- */
 function title(){
+ var cg=0;try{cg=Q.get('g')?0:CL.grade()}catch(e){}if(cg&&S.g!==cg){S.g=cg;S.u=0;save()}
  var ug=S.g&&S.u?'<button class="big gr resume" id="rs">'+S.g+'학년 '+S.u+'단원 이어하기</button>':'';
- app.innerHTML='<div class="screen title g4">'+scenery()+'<h1 class="logo">문장 기차<small>SENTENCE TRAIN</small></h1><div class="trainrun"><div class="rail"></div><div class="tr"><div style="width:120px">'+engineSVG()+'</div>'+['시','출','발'].map(function(w,i){return '<div class="car" style="'+carStyle(i)+';margin-left:14px"><span>'+w+'</span></div>'}).join('')+'</div></div><div class="bigbtns"><button class="big o" data-g="4">4학년 출발!</button><button class="big b" data-g="6">6학년 출발!</button></div>'+ug+
+ app.innerHTML='<div class="screen title g4">'+scenery()+'<h1 class="logo">문장 기차<small>SENTENCE TRAIN</small></h1><div class="trainrun"><div class="rail"></div><div class="tr"><div style="width:120px">'+engineSVG()+'</div>'+['시','출','발'].map(function(w,i){return '<div class="car" style="'+carStyle(i)+';margin-left:14px"><span>'+w+'</span></div>'}).join('')+'</div></div><div class="bigbtns">'+(cg===6?'':'<button class="big o" data-g="4">4학년 출발!</button>')+(cg===4?'':'<button class="big b" data-g="6">6학년 출발!</button>')+'</div>'+ug+
  '<div class="corner bl"><a class="sm" href="teacher.html">선생님</a><a class="sm" href="'+HUB+'">다른 게임</a></div><div class="corner br"><button class="sm" id="gar">내 기차</button>'+soundBtn()+'</div></div>';
  bindSnd();
+ try{CL.mount($('.corner.bl'))}catch(e){}
  app.querySelectorAll('[data-g]').forEach(function(b){b.onclick=function(){ac();go('map',+b.dataset.g)}});
  var r=$('#rs');if(r)r.onclick=function(){ac();go('unit',S.g,S.u)};
  $('#gar').onclick=function(){ac();go('garage')};
@@ -187,9 +189,9 @@ function buildStage(g,u,s){
 /* ---------- play ---------- */
 function heart(){return '<svg viewBox="0 0 24 24"><path d="M12 21C4 14 2 10 2 7a5 5 0 0 1 10-1 5 5 0 0 1 10 1c0 3-2 7-10 14z" fill="#ff4d6d" stroke="#fff" stroke-width="1.5"/></svg>'}
 function play(g,u,s){
- stopRun();ac();S.g=g;if(u)S.u=u;save();
+ stopRun();ac();S.g=g;if(u)S.u=u;save();try{CL.begin()}catch(e){}
  var B=buildStage(g,u,s),def=B.def;
- R={g:g,u:u,s:s,def:def,queue:B.items.slice(),total:B.items.length,done:0,hearts:3,wrong:0,newM:0,cur:null,lock:false,run:false,dead:false};
+ R={g:g,u:u,s:s,def:def,queue:B.items.slice(),total:B.items.length,done:0,hearts:3,wrong:0,newM:0,redo:0,cur:null,lock:false,run:false,dead:false};
  var ttl=u===0?g+'학년 종착역 · '+def.nm:'Unit '+u+' · '+def.nm;
  app.innerHTML='<div class="'+cls()+'">'+scenery()+
  '<div class="hud"><button class="roundbtn" id="bk">◀</button><div class="ttl">'+esc(ttl)+'<div class="dots" id="dots"></div></div><div class="hearts" id="hts"></div><div class="lamps" id="lamps"><i class="r"></i><i class="y"></i><i class="g"></i></div><div class="clock" id="clk"><span id="clkn">0</span></div>'+soundBtn()+'</div>'+
@@ -259,7 +261,7 @@ function tap(id){
 function complete(){
  var it=R.cur;R.run=false;R.over=true;sfx.whistle();
  var clean=it.wrong===0&&!it.hint,praise='',key=mkey(R.g,it.en);
- if(it.retry){if(!S.mast[key]){S.mast[key]=1;R.newM++}praise='다시 맞혔어요! 이제 익혔어요 🌟'}
+ if(it.retry){if(!S.mast[key]){S.mast[key]=1;R.newM++;R.redo++}praise='다시 맞혔어요! 이제 익혔어요 🌟'}
  else if(clean){if(!S.mast[key]){S.mast[key]=1;R.newM++;praise='익힌 표현 🌟'}else praise='멋져요!'}
  else{R.queue.push(retryOf(it));R.total++;praise='마지막에 한 번 더 나와요'}
  save();speak(it.en,R.g);
@@ -298,6 +300,7 @@ function endStage(win){
  save();var after=totalStars(),newItems=[];
  for(var i=Math.floor(before/6);i<Math.floor(after/6)&&i<ORDER.length;i++){var o=ORDER[i],c=o.charAt(0),n=+o.slice(1);newItems.push(CATS[c][n].n+(c==='e'?' 기관차':c==='p'?' 무늬':c==='f'?' 장식':''))}
  var info=masteredN(g,u||1),h='<div class="ovl"><div class="card">';
+ if(win&&u>0){try{CL.round({grade:g,unit:u,round:s,stars:st,done:[1,2,3,4,5,6,7].filter(function(x){return stars(g,u,x)>0}).length,starSum:unitStars(g,u),learned:info[0],total:info[1],redo:R.redo})}catch(e){}}
  if(win){sfx.win();confetti(40);h+='<h3>도착! 🚉</h3><div class="bstars">'+[1,2,3].map(function(i){return '<span class="'+(i<=st?'':'off')+'" style="animation-delay:'+i*.2+'s">★</span>'}).join('')+'</div>';setTimeout(function(){for(var i=0;i<st;i++)sfx.star(i)},300)}
  else h+='<h3>기차를 놓쳤어요 😢</h3><p>괜찮아요, 바로 다시 도전해요!</p>';
  if(R.newM)h+='<p>새로 익힌 표현 🌟 +'+R.newM+(u?' (이 단원 '+info[0]+'/'+info[1]+')':'')+'</p>';
@@ -314,4 +317,5 @@ var qg=+Q.get('g'),qu=Q.get('u'),qs=+Q.get('s');
 if(Q.has('garage')){if(qg===4||qg===6)S.g=qg;garage()}
 else if(qg===4||qg===6){S.g=qg;if(qu!==null&&!isNaN(+qu)){S.u=+qu;save();if(qs)play(qg,+qu,qs);else unitScr()}else map()}
 else title();
+try{CL.ready(function(i){if(i.grade&&!Q.get('g')&&app.querySelector('.screen.title'))title()})}catch(e){}
 })();
