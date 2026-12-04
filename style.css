@@ -288,3 +288,13 @@ html,body,button,.car{touch-action:manipulation}
 .playscr.hit::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 70px 14px rgba(226,60,40,.55);z-index:40;animation:hitf .4s forwards}
 @keyframes hit{20%{transform:translateX(-10px)}45%{transform:translateX(9px)}70%{transform:translateX(-5px)}}
 @keyframes hitf{to{opacity:0}}
+.pick{position:absolute;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:rgba(20,30,50,.55);animation:fadein .2s}
+.pick .pk{background:#fff;border-radius:22px;padding:14px 16px;max-width:min(94vw,640px);box-shadow:0 8px 0 rgba(0,0,0,.25);text-align:center}
+.pick h4{margin:0 0 10px;font-size:22px;color:#2b3440}
+.pick .pks{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.pkb{flex:0 1 190px;min-width:130px;min-height:104px;border:0;border-radius:18px;padding:8px 6px;background:#eef4ff;box-shadow:0 5px 0 rgba(0,0,0,.2);font-family:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+.pkb span{font-size:38px;line-height:1.1}.pkb b{font-size:19px;color:#2b3440}.pkb small{font-size:13px;color:#5b6575}
+.pkb.fast{background:#ffe9d6}.pkb.slow{background:#e3f6e8}.pkb.heal{background:#ffe0e6}.pkb.shield{background:#e6e8ff}
+.pkb:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(0,0,0,.2)}
+.hud .dots .mt{font-size:18px;background:rgba(0,0,0,.25);border-radius:12px;padding:0 8px;margin-left:6px;align-self:center}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
