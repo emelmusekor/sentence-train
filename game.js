@@ -253,7 +253,7 @@ function tap(id){
   var idx=it.ptr;it.ptr++;it.fly=(it.fly||0)+1;it.hide=it.hide||{};it.hide[idx]=1;
   renderTrack();
   var tgt=$('#track .car[data-n="'+idx+'"]');
-  flyTo(btn,tgt,function(){it.fly--;if(it.hide)delete it.hide[idx];if(!R||R.dead||R.cur!==it)return;sfx.ok(idx+1);renderTrack();if(it.ptr>=it.need.length&&!it.fly&&!R.over)complete()});
+  flyTo(btn,tgt,function(){it.fly--;if(it.hide)delete it.hide[idx];if(!R||R.dead||R.cur!==it||(R.over&&it.ptr<it.need.length))return;sfx.ok(idx+1);renderTrack();if(it.ptr>=it.need.length&&!it.fly&&!R.over)complete()});
  }else{
   var tgt2=$('#track .car.nx');
   it.wrong++;R.wrong++;R.t-=3;sfx.bad();btn.style.visibility='hidden';
