@@ -8,7 +8,7 @@
 </head>
 <body>
 <div id="app"></div>
-<script>window.onerror=function(m,s,l){document.title='ERR '+m+' @'+l};</script>
+<script>window.__err=[];window.onerror=function(m,s,l){document.title='ERR '+m+' @'+l;window.__err.push(m+' @'+(s||'').split('/').pop()+':'+l)};</script>
 <script src="classlink-config.js"></script>
 <script src="classlink.js" data-game="st"></script>
 <script src="content.js"></script>

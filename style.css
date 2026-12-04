@@ -265,3 +265,6 @@ html,body,button,.car{touch-action:manipulation}
 .lbl.em .blank{font-size:17px;letter-spacing:1px;padding:0 8px;white-space:nowrap}
 .slot.lb:has(.lbl.em2) .car.empty,.slot.lb:has(.lbl.em2) .car.empty.lt{min-width:88px}
 @media (max-width:640px){.lbl.em .blank{font-size:12px;letter-spacing:0;padding:0 5px}.slot.lb:has(.lbl.em2) .car.empty,.slot.lb:has(.lbl.em2) .car.empty.lt{min-width:62px}}
+
+.yard .car.ans{outline:4px solid #2ecc71;outline-offset:2px;animation:ansp .6s ease-in-out infinite alternate;z-index:2}
+@keyframes ansp{from{transform:translateY(0)}to{transform:translateY(-8px)}}
