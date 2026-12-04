@@ -268,3 +268,23 @@ html,body,button,.car{touch-action:manipulation}
 
 .yard .car.ans{outline:4px solid #2ecc71;outline-offset:2px;animation:ansp .6s ease-in-out infinite alternate;z-index:2}
 @keyframes ansp{from{transform:translateY(0)}to{transform:translateY(-8px)}}
+
+/* 손맛: 연속·착지·피격 */
+.cmb{position:absolute;left:50%;top:110px;transform:translateX(-50%);z-index:30;pointer-events:none;font-weight:800;font-size:22px;color:#fff;background:#f2a900;border-radius:20px;padding:2px 16px;box-shadow:0 4px 0 rgba(0,0,0,.25);opacity:0;white-space:nowrap}
+.cmb.on{opacity:1}.cmb.warm{background:#ff7a2f}.cmb.hot{background:#e8334a;font-size:26px}
+.cmb.pop{animation:cpop .3s}
+.cmb.off{opacity:0;transition:opacity .25s}
+@keyframes cpop{0%{transform:translateX(-50%) scale(1.5)}100%{transform:translateX(-50%) scale(1)}}
+.fxt{position:fixed;z-index:95;pointer-events:none;transform:translate(-50%,0);color:#fff;font-weight:800;text-shadow:0 2px 0 rgba(0,0,0,.4);animation:fxt .9s ease-out forwards;white-space:nowrap}
+.fxt.gd{background:#f2a900;border-radius:14px;padding:1px 10px;font-size:20px}
+.fxt.big{font-size:44px;color:#ffe680;-webkit-text-stroke:2px #c2410c}
+@keyframes fxt{0%{transform:translate(-50%,0) scale(.6);opacity:0}20%{transform:translate(-50%,-8px) scale(1.2);opacity:1}100%{transform:translate(-50%,-50px) scale(1);opacity:0}}
+.spk2{position:fixed;z-index:94;width:9px;height:9px;border-radius:50%;pointer-events:none;margin:-4px 0 0 -4px}
+.track .car.land{animation:land .28s ease-out}
+@keyframes land{0%{transform:scale(1.18,.82)}50%{transform:scale(.92,1.1) translateY(-6px)}100%{transform:none}}
+.eng.cheer{animation:cheer .45s ease-out}
+@keyframes cheer{0%,100%{transform:none}30%{transform:translateY(-14px) rotate(-3deg)}60%{transform:translateY(0) rotate(2deg)}}
+.playscr.hit .stage{animation:hit .35s}
+.playscr.hit::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 70px 14px rgba(226,60,40,.55);z-index:40;animation:hitf .4s forwards}
+@keyframes hit{20%{transform:translateX(-10px)}45%{transform:translateX(9px)}70%{transform:translateX(-5px)}}
+@keyframes hitf{to{opacity:0}}
