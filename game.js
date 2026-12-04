@@ -241,7 +241,10 @@ function garage(){var q=eqv();
 var uid=0, USED={};
 var FUNC={a:1,an:1,the:1,i:1,you:1,it:1,is:1,are:1,am:1,to:1,of:1,in:1,on:1,do:1,does:1,your:1,my:1,his:1,her:1,he:1,she:1,we:1,they:1,this:1,that:1,at:1,and:1,or:1,can:1,what:1,how:1,where:1,when:1,why:1,who:1,not:1,so:1,"it's":1,"i'm":1,"let's":1,"what's":1,"that's":1,"don't":1,"isn't":1};
 function pc(key,dec,mk,dsp){return {id:++uid,key:key,disp:dsp==null?key:dsp,dec:dec?1:0,mk:mk?1:0}}
-function decoyPool(g,u){var out=[],seen={},U=units(g)[u-1];U.sentences.concat(U.qa.map(function(x){return {en:x.a}})).forEach(function(s){parseEn(s.en).tokens.forEach(function(t,ti){var k=t.replace(/[.?!]+$/,'');if(!k||seen[k.toLowerCase()])return;seen[k.toLowerCase()]=1;out.push({key:k,disp:disp(g,k,ti)})})});return out}
+var PROPER={};
+(function(){[4,6].forEach(function(g){units(g).forEach(function(U){U.sentences.map(function(x){return x.en}).concat(U.qa.map(function(x){return x.a}),U.qa.map(function(x){return x.q})).forEach(function(en){var pv='';en.replace(/[.?!]+$/,'').split(' ').forEach(function(t,i){var c=t.replace(/[.?!,]+$/,'');if(i>0&&!/[.?!]$/.test(pv)&&/^[A-Z]/.test(c)&&!isI(c)&&c.length>1)PROPER[c]=1;pv=t})});U.words.forEach(function(w){if(/^[A-Z]/.test(w.en))PROPER[w.en]=1})})})})();
+function caseFor(k,idx){if(isI(k))return k;if(idx===0)return k.charAt(0).toUpperCase()+k.slice(1);if(PROPER[k])return k;return k.charAt(0).toLowerCase()+k.slice(1)}
+function decoyPool(g,u){var out=[],seen={},U=units(g)[u-1];U.sentences.concat(U.qa.map(function(x){return {en:x.a}})).forEach(function(s){parseEn(s.en).tokens.forEach(function(t,ti){var k=t.replace(/[.?!]+$/,'');if(!k||seen[k.toLowerCase()])return;seen[k.toLowerCase()]=1;var kk=caseFor(k,1);out.push({key:kk,disp:kk})})});return out}
 function wordsOf(g,u){return units(g)[u-1].words}
 function plainW(w,lo,hi){return /^[A-Za-z]+$/.test(w.en)&&w.en.length>=lo&&w.en.length<=(hi||99)}
 function clearUsed(pre){for(var k in USED)if(k.indexOf(pre)===0)delete USED[k]}
@@ -363,18 +366,19 @@ function bQm(g,u,def,src){
  var it={mode:'qmatch',en:ans.join(' '),ko:'',src:ents,view:'seq',wide:1,need:ans.slice(),acc:acc.map(function(a){return a.slice()}),pool:shuf(pool),mastL:ans.map(function(a){return {t:'s',en:a}}),d1:'🔗 연결 완료!',d2:ents.map(function(x){return x.ko[1]}).join(' · '),sp:ans[ans.length-1]};
  it.lblc='tx';it.lbl=ents.map(function(x){return '<span class="q">'+esc(x.q)+'</span>'});
  it.prompt='<div class="bubble sm">🔗 질문에 맞는 대답을 연결해요</div>';it.time=timeFor(g,it,def);return it}
+function sstart(tk,i){return i===0||/[.?!]$/.test(tk[i-1])}
 function corrupt(g,u,tk,k){
- var dp=decoyPool(g,u).filter(function(d){return !tk.some(function(t){return t.toLowerCase()===d.key.toLowerCase()})&&!/\d/.test(d.key)&&d.key.length>=3}),
- cand=[],rest=[];tk.forEach(function(t,i){var lw=t.toLowerCase();if(!FUNC[lw]&&t.replace(/[^A-Za-z]/g,'').length>=3&&!/\d/.test(t))cand.push(i);else rest.push(i)});
+ var dp=decoyPool(g,u).filter(function(d){return !tk.some(function(t){return t.toLowerCase().replace(/[.?!,]+$/,'')===d.key.toLowerCase()})&&!/\d/.test(d.key)&&d.key.length>=3}),
+ cand=[],rest=[];tk.forEach(function(t,i){if(i>0&&sstart(tk,i))return;var c=t.replace(/[.?!,]+$/,''),lw=c.toLowerCase();if(!FUNC[lw]&&c.replace(/[^A-Za-z]/g,'').length>=3&&!/\d/.test(c))cand.push(i);else rest.push(i)});
  var pick=shuf(cand).concat(shuf(rest)).slice(0,k),show=tk.slice(),used={};
- pick.forEach(function(i){var d=null;for(var j=0;j<dp.length;j++){if(!used[dp[j].key]){d=dp[j];break}}if(!d)d={key:'hello'};used[d.key]=1;dp=shuf(dp);var w=d.key;if(i===0&&!isI(w))w=w.charAt(0).toUpperCase()+w.slice(1);show[i]=w});
+ pick.forEach(function(i){var d=null;for(var j=0;j<dp.length;j++){if(!used[dp[j].key]){d=dp[j];break}}if(!d)d={key:'hello'};used[d.key]=1;dp=shuf(dp);var tr=(tk[i].match(/[.?!,]+$/)||[''])[0];show[i]=caseFor(d.key,i)+tr});
  return {show:show,idx:pick.sort(function(a,b){return a-b})}}
 function bFake(g,u,def,src){
  var sp=src||(function(){var b=pickS(g,u,1,3)[0],P=parseEn(b.en),k=def.two&&P.tokens.length>=5?2:1,c=corrupt(g,u,P.tokens,k);return {base:b,show:c.show,idx:c.idx}})();
  var base=sp.base,P=parseEn(base.en);
  var it={mode:'fake',en:base.en,ko:base.ko,u:base.u,src:sp,view:'fake',tokens:P.tokens,mark:P.mark,show:sp.show,fakeIdx:sp.idx,found:{},bad:{},need:sp.idx.map(function(i){return P.tokens[i]}),pool:[],mastL:[{t:'s',en:base.en}],d1:base.en,d2:base.ko};
  it.prompt='<div class="bubble">'+esc(base.ko)+'<small>🔧 가짜 객차를 '+(sp.idx.length>1?'모두 ':'')+'눌러요</small></div>';it.time=timeFor(g,it,def);return it}
-function swapFake(tk,mark){var n=tk.length,j,out=tk.slice();if(n>=3){var js=[];for(var i=1;i<n-1;i++)if(tk[i]!==tk[i+1])js.push(i);if(js.length){j=rnd(js);var t=out[j];out[j]=out[j+1];out[j+1]=t;return out.join(' ')+mark}}
+function swapFake(tk,mark){var n=tk.length,j,out=tk.slice();if(n>=3){var js=[];for(var i=1;i<n-1;i++)if(tk[i]!==tk[i+1]&&!sstart(tk,i)&&!sstart(tk,i+1)&&!/[.?!,]$/.test(tk[i])&&!/[.?!,]$/.test(tk[i+1]))js.push(i);if(js.length){j=rnd(js);var t=out[j];out[j]=out[j+1];out[j+1]=t;return out.join(' ')+mark}}
  return null}
 function bFork(g,u,def,src){
  var cnt=def.cnt||3,uset={};uniq(g,u).forEach(function(x){uset[x.en]=1});
@@ -600,7 +604,7 @@ function endStage(win){
  document.title='END '+(win?'win':'lose')+' g'+g+' u'+u+' s'+s+' '+d.k+' st'+st+' items'+R.items+' taps'+R.taps+' gold'+R.gold+' t'+secs;
  if(AUTO&&!STOP)setTimeout(function(){if(!R||R.dead)return;if(win&&nxt)play(g,u,nxt);else if(win)go(u===0?'map':'unit',g,u)},T(700));
 }
-window.__st={C:C,ST:ST,W:W,buildStage:buildStage,mk:mk,B:B,units:units,uniq:uniq,corrupt:corrupt,chunksOf:chunksOf,NS:NS,S:S,getR:function(){return R},play:play,migrate:migrate,go:go};
+window.__st={caseFor:caseFor,PROPER:PROPER,C:C,ST:ST,W:W,buildStage:buildStage,mk:mk,B:B,units:units,uniq:uniq,corrupt:corrupt,chunksOf:chunksOf,NS:NS,S:S,getR:function(){return R},play:play,migrate:migrate,go:go};
 /* ---------- boot ---------- */
 var qg=+Q.get('g'),qu=Q.get('u'),qs=+Q.get('s');
 if(Q.has('garage')){if(qg===4||qg===6)S.g=qg;garage()}
