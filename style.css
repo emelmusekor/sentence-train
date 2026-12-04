@@ -172,3 +172,16 @@ button{font-family:inherit;cursor:pointer;border:0}
 @media (max-height:560px){
  .prompt{min-height:52px}.bubble{padding:6px 18px}.msg{min-height:34px}.yard{min-height:90px;padding-bottom:14px}.spk{width:52px;height:52px;font-size:24px}
 }
+/* 개선: 터치·손맛 */
+html,body,button,.car{touch-action:manipulation}
+.playscr .sun{right:auto;left:7%;top:17%;width:54px;height:54px;box-shadow:0 0 30px #ffe680}
+.car.mk::before{left:6px}.car.mk::after{right:6px}.car.mk::before,.car.mk::after{width:15px;height:15px;bottom:-9px}
+.yard .car{height:clamp(60px,10vh,80px);font-size:clamp(19px,3vw,32px);min-width:68px}
+.yard .car.mk{min-width:52px}
+.yard .car::before{left:14px}.yard .car::after{right:14px}.yard .car.mk::before{left:8px}.yard .car.mk::after{right:8px}
+.rv{margin-top:8px;display:flex;flex-direction:column;gap:6px;align-items:center}
+.rv small{font-size:15px;color:#7b84a6}
+.rvb{background:#eef3ff;color:#2b2f4a;border-radius:16px;padding:8px 14px;font-size:18px;font-family:system-ui,sans-serif;font-weight:700;min-height:44px;max-width:100%}
+.rvb i{display:block;font-style:normal;font-weight:400;font-size:13px;color:#6a74a0;font-family:inherit}
+@media (max-width:640px){.yard .car{height:52px;font-size:19px;min-width:50px}.yard .car.mk{min-width:44px}.playscr .sun{display:none}}
+@media (max-height:560px){.yard .car{height:50px;font-size:18px}}

@@ -191,9 +191,9 @@ function heart(){return '<svg viewBox="0 0 24 24"><path d="M12 21C4 14 2 10 2 7a
 function play(g,u,s){
  stopRun();ac();S.g=g;if(u)S.u=u;save();try{CL.begin()}catch(e){}
  var B=buildStage(g,u,s),def=B.def;
- R={g:g,u:u,s:s,def:def,queue:B.items.slice(),total:B.items.length,done:0,hearts:3,wrong:0,newM:0,redo:0,cur:null,lock:false,run:false,dead:false};
+ R={g:g,u:u,s:s,def:def,queue:B.items.slice(),total:B.items.length,done:0,hearts:3,wrong:0,newM:0,redo:0,fast:0,streak:0,missed:[],cur:null,lock:false,run:false,dead:false};
  var ttl=u===0?g+'학년 종착역 · '+def.nm:'Unit '+u+' · '+def.nm;
- app.innerHTML='<div class="'+cls()+'">'+scenery()+
+ app.innerHTML='<div class="'+cls()+' playscr">'+scenery()+
  '<div class="hud"><button class="roundbtn" id="bk">◀</button><div class="ttl">'+esc(ttl)+'<div class="dots" id="dots"></div></div><div class="hearts" id="hts"></div><div class="lamps" id="lamps"><i class="r"></i><i class="y"></i><i class="g"></i></div><div class="clock" id="clk"><span id="clkn">0</span></div>'+soundBtn()+'</div>'+
  '<div class="prompt" id="prompt"></div><div class="stage"><div class="trackwrap"><div class="track" id="track"></div></div></div><div class="msg" id="msg"></div><div class="yard" id="yard"></div></div>';
  bindSnd();$('#bk').onclick=function(){go(u===0?'map':'unit',g,u)};
@@ -215,17 +215,17 @@ function nextItem(){
  renderTrack();renderYard();
  R.timer=setTimeout(function(){if(R.dead)return;R.run=true;R.last=performance.now();if(it.mode==='listen'||it.mode==='dialog')speak(it.mode==='dialog'?it.q:it.en,R.g)},850);
 }
-function carHTML(c,extra,i){return '<div class="car '+(extra||'')+(c.mk?' mk':'')+'" style="'+carStyle(i||0)+'"><span>'+esc(c.disp)+'</span></div>'}
+function carHTML(c,extra,i,n){var hd=(n!=null&&R&&R.cur&&R.cur.hide&&R.cur.hide[n])?';visibility:hidden':'';return '<div class="car '+(extra||'')+(c.mk?' mk':'')+'"'+(n!=null?' data-n="'+n+'"':'')+' style="'+carStyle(i||0)+hd+'"><span>'+esc(c.disp)+'</span></div>'}
 function renderTrack(state){
  var it=R.cur,h='<div class="eng">'+engineSVG()+'</div>',showAll=state==='reveal';
  if(it.mode==='fill'){
   it.tokens.forEach(function(t,i){var k=it.gaps.indexOf(i),isGap=k>=0;
-   if(!isGap||showAll||k<it.ptr)h+='<div class="slot">'+carHTML({disp:t},(isGap?(showAll&&k>=it.ptr?'sad':''):'fixed'),i)+'</div>';
+   if(!isGap||showAll||k<it.ptr)h+='<div class="slot">'+carHTML({disp:t},(isGap?(showAll&&k>=it.ptr?'sad':''):'fixed'),i,isGap?k:null)+'</div>';
    else h+='<div class="slot"><div class="car empty gap'+(k===it.ptr?' nx':'')+'"></div></div>'});
   if(it.mark)h+='<div class="slot">'+carHTML({disp:it.mark,mk:1},'fixed',it.tokens.length)+'</div>';
  }else{
   it.need.forEach(function(k,i){var mk=i>=it.tokens.length;
-   if(i<it.ptr||showAll)h+='<div class="slot">'+carHTML({disp:k,mk:mk},(showAll&&i>=it.ptr?'sad':''),i)+'</div>';
+   if(i<it.ptr||showAll)h+='<div class="slot">'+carHTML({disp:k,mk:mk},(showAll&&i>=it.ptr?'sad':''),i,i)+'</div>';
    else h+='<div class="slot"><div class="car empty'+(mk?' mk':'')+(i===it.ptr?' nx':'')+'"></div></div>'});
  }
  var tr=$('#track');tr.className='track';tr.style.animation='none';tr.innerHTML=h;
@@ -244,26 +244,32 @@ function flyTo(btn,target,cb,fall){
   if(cb)cb()},250);
 }
 function tap(id){
- if(!R||R.lock||!R.run||R.over)return;var it=R.cur;
+ if(!R||!R.run||R.over)return;var it=R.cur;
  var car=null;it.pool.forEach(function(c){if(c.id===id)car=c});if(!car||car.used)return;
  var btn=$('#yard .car[data-id="'+id+'"]');if(!btn)return;
- var tgt=$('#track .car.nx');
+ if(it.ptr>=it.need.length)return;
  if(car.key===it.need[it.ptr]){
-  car.used=true;R.lock=true;btn.style.visibility='hidden';
-  flyTo(btn,tgt,function(){if(!R||R.dead||R.cur!==it)return;it.ptr++;R.lock=false;sfx.ok(it.ptr);renderTrack();renderYard();if(it.ptr>=it.need.length)complete()});
+  car.used=true;btn.style.visibility='hidden';
+  var idx=it.ptr;it.ptr++;it.fly=(it.fly||0)+1;it.hide=it.hide||{};it.hide[idx]=1;
+  renderTrack();
+  var tgt=$('#track .car[data-n="'+idx+'"]');
+  flyTo(btn,tgt,function(){it.fly--;if(it.hide)delete it.hide[idx];if(!R||R.dead||R.cur!==it)return;sfx.ok(idx+1);renderTrack();if(it.ptr>=it.need.length&&!it.fly&&!R.over)complete()});
  }else{
-  it.wrong++;R.wrong++;R.t-=3;sfx.bad();R.lock=true;btn.style.visibility='hidden';
+  var tgt2=$('#track .car.nx');
+  it.wrong++;R.wrong++;R.t-=3;sfx.bad();btn.style.visibility='hidden';
   var pen=document.createElement('div');pen.className='pen';pen.textContent='-3초';var ck=$('#clk').getBoundingClientRect();pen.style.left=(ck.left-10)+'px';pen.style.top=ck.bottom+'px';document.body.appendChild(pen);setTimeout(function(){pen.remove()},1000);
   var mm=$('#msg');mm.className='msg bad';mm.innerHTML='<b>앗! 객차가 떨어졌어요</b>';
-  flyTo(btn,tgt,function(){R&&(R.lock=false);if(!R||R.dead||R.cur!==it)return;renderYard(id);setTimeout(function(){if(R&&R.cur===it&&!R.over)mm.innerHTML=''},1400)},true);
+  flyTo(btn,tgt2,function(){if(!R||R.dead||R.cur!==it)return;renderYard(id);setTimeout(function(){if(R&&R.cur===it&&!R.over)mm.innerHTML=''},1400)},true);
  }
 }
 function complete(){
  var it=R.cur;R.run=false;R.over=true;sfx.whistle();
- var clean=it.wrong===0&&!it.hint,praise='',key=mkey(R.g,it.en);
+ var clean=it.wrong===0&&!it.hint,praise='',key=mkey(R.g,it.en),quick=clean&&!it.retry&&R.t>=R.tmax*.4;
+ if(clean)R.streak++;else R.streak=0;
  if(it.retry){if(!S.mast[key]){S.mast[key]=1;R.newM++;R.redo++}praise='다시 맞혔어요! 이제 익혔어요 🌟'}
  else if(clean){if(!S.mast[key]){S.mast[key]=1;R.newM++;praise='익힌 표현 🌟'}else praise='멋져요!'}
- else{R.queue.push(retryOf(it));R.total++;praise='마지막에 한 번 더 나와요'}
+ else{R.queue.push(retryOf(it));R.total++;praise='마지막에 한 번 더 나와요';R.missed.push(it)}
+ if(quick){R.fast++;praise+=' · ⚡ 빠른 도착!'}else if(R.streak>=3&&!it.retry)praise+=' · 🔥 연속 '+R.streak;
  save();speak(it.en,R.g);
  $('#msg').className='msg good';$('#msg').innerHTML='<b>'+esc(it.en)+'</b><small>'+esc(it.ko)+' · '+praise+'</small>';
  confetti(14);R.done++;drawDots();
@@ -271,7 +277,7 @@ function complete(){
 }
 function retryOf(it){var n=buildItem(R.g,{en:it.en,ko:it.ko,q:it.q,qko:it.qko,u:it.u},it.mode,{dec:Math.min(R.def.dec,1),tf:1.1,k:'x'});n.retry=true;return n}
 function timeout(){
- var it=R.cur;R.run=false;R.over=true;R.hearts--;drawHearts();sfx.miss();
+ var it=R.cur;R.run=false;R.over=true;R.streak=0;R.missed.push(it);R.hearts--;drawHearts();sfx.miss();
  $('#msg').className='msg bad';$('#msg').innerHTML='<b>기차가 떠났어요! 😢</b><small>'+esc(it.en)+' · '+esc(it.ko)+'</small>';
  renderTrack('reveal');speak(it.en,R.g);
  if(!it.retry){R.queue.push(retryOf(it));R.total++}else{R.done++}
@@ -285,7 +291,7 @@ function loop(){
    var c=$('#clk');if(c){c.style.setProperty('--p',p);c.style.setProperty('--cc',p>.5?'#37c77f':p>.2?'#ffc400':'#ff4d4d');c.classList.toggle('low',R.t<5)}
    $('#clkn').textContent=Math.max(0,Math.ceil(R.t));var l=$('#lamps').children;l[0].className='r'+(p<=.2?' on':'');l[1].className='y'+(p>.2&&p<=.5?' on':'');l[2].className='g'+(p>.5?' on':'');
    if(R.t<5&&Math.ceil(R.t)!==before&&R.t>0)sfx.tick();
-   if(R.t<=0)timeout();else if(AUTO)bot();
+   if(R.t<=0&&R.cur.ptr<R.cur.need.length)timeout();else if(AUTO)bot();
   }
   },60);
 }
@@ -295,19 +301,23 @@ function bot(){if(AUTOLOSE)return;var n=performance.now();if(n-botT<350)return;b
  if(Math.random()<.08)c=pool.filter(function(x){return x.key!==want})[0];if(!c)c=pool.filter(function(x){return x.key===want})[0];if(c)tap(c.id)}
 function confetti(n){var cs=['#ff8a3d','#4aa8ff','#37c77f','#b07cff','#ff6b9a','#f2c230'];for(var i=0;i<n;i++){var d=document.createElement('i');d.className='confetti';d.style.left=Math.random()*100+'%';d.style.background=rnd(cs);d.style.animationDelay=Math.random()*.5+'s';d.style.animationDuration=(1.6+Math.random()*1.2)+'s';app.appendChild(d);(function(d){setTimeout(function(){d.remove()},3200)})(d)}}
 function endStage(win){
- var g=R.g,u=R.u,s=R.s,st=0;R.run=false;var before=totalStars();
- if(win){st=R.hearts;if(st===3&&R.wrong>R.def.n)st=2;if(st<1)st=1;var k=pk(g,u,s);if(st>(S.prog[k]||0))S.prog[k]=st}
+ var g=R.g,u=R.u,s=R.s,st=0,newBest=false;R.run=false;var before=totalStars();
+ if(win){st=R.hearts;if(st===3&&R.wrong>R.def.n)st=2;if(st<1)st=1;var k=pk(g,u,s);if(st>(S.prog[k]||0))S.prog[k]=st;S.fast=S.fast||{};if(u>0&&R.fast>(S.fast[k]||0)){newBest=(S.fast[k]||0)>0;S.fast[k]=R.fast}}
  save();var after=totalStars(),newItems=[];
  for(var i=Math.floor(before/6);i<Math.floor(after/6)&&i<ORDER.length;i++){var o=ORDER[i],c=o.charAt(0),n=+o.slice(1);newItems.push(CATS[c][n].n+(c==='e'?' 기관차':c==='p'?' 무늬':c==='f'?' 장식':''))}
  var info=masteredN(g,u||1),h='<div class="ovl"><div class="card">';
  if(win&&u>0){try{CL.round({grade:g,unit:u,round:s,stars:st,done:[1,2,3,4,5,6,7].filter(function(x){return stars(g,u,x)>0}).length,starSum:unitStars(g,u),learned:info[0],total:info[1],redo:R.redo})}catch(e){}}
  if(win){sfx.win();confetti(40);h+='<h3>도착! 🚉</h3><div class="bstars">'+[1,2,3].map(function(i){return '<span class="'+(i<=st?'':'off')+'" style="animation-delay:'+i*.2+'s">★</span>'}).join('')+'</div>';setTimeout(function(){for(var i=0;i<st;i++)sfx.star(i)},300)}
  else h+='<h3>기차를 놓쳤어요 😢</h3><p>괜찮아요, 바로 다시 도전해요!</p>';
+ if(win&&R.fast)h+='<p>⚡ 빠른 도착 '+R.fast+(newBest?' · 새 기록!':'')+'</p>';
+ var seen={},mi=[];R.missed.forEach(function(x){if(!seen[x.en]){seen[x.en]=1;mi.push(x)}});mi=mi.slice(0,3);
+ if(mi.length)h+='<div class="rv"><small>다시 볼 문장</small>'+mi.map(function(x,i){return '<button class="rvb" data-i="'+i+'">🔊 '+esc(x.en)+'<i>'+esc(x.ko)+'</i></button>'}).join('')+'</div>';
  if(R.newM)h+='<p>새로 익힌 표현 🌟 +'+R.newM+(u?' (이 단원 '+info[0]+'/'+info[1]+')':'')+'</p>';
  if(newItems.length)h+='<div class="newitem">🎁 새 꾸미기: '+newItems.join(', ')+'<br><small>내 기차에서 바꿔요</small></div>';
  var more=u!==0&&s<7&&win;
  h+='<div class="acts"><button class="big o" id="again">'+(win?'다시 하기':'다시 도전!')+'</button>'+(more?'<button class="big gr" id="nxs">다음 판</button>':'')+'<button class="big b" id="back">'+(u===0?'노선도':'단원으로')+'</button></div></div></div>';
  var d=document.createElement('div');d.innerHTML=h;app.firstChild.appendChild(d.firstChild);
+ app.querySelectorAll('.rvb').forEach(function(b){b.onclick=function(){ac();speak(mi[+b.dataset.i].en,g,true)}});
  $('#again').onclick=function(){play(g,u,s)};var nb=$('#nxs');if(nb)nb.onclick=function(){play(g,u,s+1)};
  $('#back').onclick=function(){go(u===0?'map':'unit',g,u)};
  if(AUTO)setTimeout(function(){if(!R||R.dead)return;if(win&&more)play(g,u,s+1);else if(win)go(u===0?'map':'unit',g,u)},700);
