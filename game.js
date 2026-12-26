@@ -274,8 +274,7 @@ function timeFor(g,it,def){var n=it.need.length,t,m=it.mode;
  else if(m==='first')t=6+3.4*n;
  else if(m==='cargo'||m==='wmatch')t=8+3.6*n;
  else if(m==='hear')t=12+3.6*n;
- else if(m==='qmatch')t=12+7*n;
- else if(m==='fork')t=10+6*n;
+ else if(m==='qmatch'||m==='fork')t=(m==='fork'?12+4*n:10+3*n)+ENGR.extra(it.pool.map(function(c){return c.key}).concat(m==='qmatch'?it.src.map(function(x){return x.q}):[]),8,40); // 문장을 여럿 읽는 판은 글자 수만큼 더
  else if(m==='fake')t=9+2.2*it.tokens.length+(n>1?6:0);
  else if(m==='chunk'||m==='chunkL')t=8+3*n;
  else t=g===4?10+3*n:9+2.4*n;
@@ -598,7 +597,7 @@ function loop(){
  clearInterval(raf);
  raf=setInterval(function(){var now=performance.now(),sc=AM==='mid'?FF:1;
   if(!R||R.dead){clearInterval(raf);return}
-  if(R.run){var dt=sc*Math.min(.25,Math.max(0,(now-R.last)/1000));if(now-Math.max(R.lastTap||0,R.cur.at||now)>30000)dt*=4;R.last=now;var before=Math.ceil(R.t);R.t-=dt;var p=Math.max(0,Math.min(1,R.t/R.tmax));
+  if(R.run){var dt=sc*Math.min(.25,Math.max(0,(now-R.last)/1000));if(now-Math.max(R.lastTap||0,R.cur.at||now)>1000*Math.max(18,Math.min(30,R.tmax*.65)))dt*=4;R.last=now;var before=Math.ceil(R.t);R.t-=dt;var p=Math.max(0,Math.min(1,R.t/R.tmax));
    var c=$('#clk');if(c){c.style.setProperty('--p',p);c.style.setProperty('--cc',p>.5?'#37c77f':p>.2?'#ffc400':'#ff4d4d');c.classList.toggle('low',R.t<5)}
    $('#clkn').textContent=Math.max(0,Math.ceil(R.t));var l=$('#lamps').children;l[0].className='r'+(p<=.2?' on':'');l[1].className='y'+(p>.2&&p<=.5?' on':'');l[2].className='g'+(p>.5?' on':'');
    if(R.t<5&&Math.ceil(R.t)!==before&&R.t>0)sfx.tick();
