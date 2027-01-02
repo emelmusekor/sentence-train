@@ -306,3 +306,5 @@ html,body,button,.car{touch-action:manipulation}
 .hud .sm.icon,.hud .roundbtn,.hud .clock,.hud .hearts{flex:none}.hud .ttl{min-width:0}
 .bar h2{word-break:keep-all}
 @media (max-width:400px){.bar h2{font-size:18px}.bar h2 small{font-size:12px}}
+/* 좁은 화면에서는 아래 왼쪽 단추 줄과 겹치지 않게 한 줄 위에 */
+@media (max-width:600px){.title .corner.br{bottom:62px}}
